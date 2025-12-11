@@ -68,7 +68,12 @@ function AirQualityChart() {
   useEffect(() => {
     // Load CSV file from public folder
     fetch('/Air_Quality.csv')
-      .then(response => response.text())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Failed to load CSV: ${response.status} ${response.statusText}`);
+        }
+        return response.text();
+      })
       .then(text => {
         const parsedData = parseCSV(text);
         setData(parsedData);
@@ -275,41 +280,33 @@ function AirQualityChart() {
     .filter(d => d.Winter !== null || d.Summer !== null);
 
   return (
-    <div style={{ 
-      padding: '20px', 
-      maxWidth: '1400px', 
-      margin: '0 auto',
-      backgroundColor: '#fff',
-      borderRadius: '8px',
-      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+    <div className="container" style={{ 
+      paddingTop: 'var(--spacing-2xl)',
+      paddingBottom: 'var(--spacing-2xl)'
     }}>
-      <h1 style={{ 
-        marginBottom: '30px', 
-        color: '#333',
-        textAlign: 'center',
-        fontSize: '2.5em',
-        fontWeight: 'bold'
-      }}>
-        Air Quality Data Visualization
-      </h1>
+      <div className="page-header">
+        <h1 className="page-title">Air Quality Data Visualization</h1>
+        <p className="page-subtitle">NYC Air Quality Trends and Analysis</p>
+      </div>
       
-      <div style={{ 
-        marginBottom: '50px',
-        padding: '20px',
-        backgroundColor: '#f9f9f9',
-        borderRadius: '8px'
-      }}>
-        <h2 style={{ marginBottom: '20px', color: '#555', fontSize: '1.5em' }}>
-          Trends Over Time (NYC Averages)
-        </h2>
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Trends Over Time (NYC Averages)</h2>
+          <p className="card-subtitle">Annual average concentrations of NO₂ and PM 2.5 over the years</p>
+        </div>
         <ResponsiveContainer width="100%" height={400}>
           <LineChart data={timeSeriesChartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-            <XAxis dataKey="year" stroke="#666" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+            <XAxis dataKey="year" stroke="var(--text-secondary)" />
             <YAxis yAxisId="left" stroke="#8884d8" label={{ value: 'NO2 (ppb)', angle: -90, position: 'insideLeft' }} />
             <YAxis yAxisId="right" orientation="right" stroke="#82ca9d" label={{ value: 'PM 2.5 (mcg/m³)', angle: 90, position: 'insideRight' }} />
             <Tooltip 
-              contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
+              contentStyle={{ 
+                backgroundColor: 'var(--bg-primary)', 
+                border: `1px solid var(--border-color)`, 
+                borderRadius: 'var(--radius-md)',
+                boxShadow: 'var(--shadow-md)'
+              }}
             />
             <Legend />
             <Line yAxisId="left" type="monotone" dataKey="NO2 (ppb)" stroke="#8884d8" strokeWidth={3} dot={{ r: 4 }} />
@@ -318,29 +315,30 @@ function AirQualityChart() {
         </ResponsiveContainer>
       </div>
 
-      <div style={{ 
-        marginBottom: '50px',
-        padding: '20px',
-        backgroundColor: '#f9f9f9',
-        borderRadius: '8px'
-      }}>
-        <h2 style={{ marginBottom: '20px', color: '#555', fontSize: '1.5em' }}>
-          Location Comparison ({recentYear} NYC Averages)
-        </h2>
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Location Comparison ({recentYear} NYC Averages)</h2>
+          <p className="card-subtitle">Comparing air quality across different NYC locations</p>
+        </div>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart data={locationChartData} margin={{ top: 5, right: 30, left: 20, bottom: 80 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
             <XAxis 
               dataKey="location" 
               angle={-45} 
               textAnchor="end" 
               height={120}
-              stroke="#666"
+              stroke="var(--text-secondary)"
               interval={0}
             />
-            <YAxis stroke="#666" />
+            <YAxis stroke="var(--text-secondary)" />
             <Tooltip 
-              contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
+              contentStyle={{ 
+                backgroundColor: 'var(--bg-primary)', 
+                border: `1px solid var(--border-color)`, 
+                borderRadius: 'var(--radius-md)',
+                boxShadow: 'var(--shadow-md)'
+              }}
             />
             <Legend verticalAlign="bottom" align="left" wrapperStyle={{ transform: 'translateY(95px)' }} />
             <Bar dataKey="NO2" fill="#8884d8" name="NO2 (ppb)" radius={[4, 4, 0, 0]} />
@@ -349,22 +347,23 @@ function AirQualityChart() {
         </ResponsiveContainer>
       </div>
 
-      <div style={{ 
-        marginBottom: '40px',
-        padding: '20px',
-        backgroundColor: '#f9f9f9',
-        borderRadius: '8px'
-      }}>
-        <h2 style={{ marginBottom: '20px', color: '#555', fontSize: '1.5em' }}>
-          Seasonal Comparison - NO2 (Winter vs Summer)
-        </h2>
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Seasonal Comparison - NO2 (Winter vs Summer)</h2>
+          <p className="card-subtitle">Comparing NO₂ levels between winter and summer seasons</p>
+        </div>
         <ResponsiveContainer width="100%" height={400}>
           <LineChart data={seasonalComparison} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-            <XAxis dataKey="year" stroke="#666" />
-            <YAxis stroke="#666" label={{ value: 'NO2 (ppb)', angle: -90, position: 'insideLeft' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
+            <XAxis dataKey="year" stroke="var(--text-secondary)" />
+            <YAxis stroke="var(--text-secondary)" label={{ value: 'NO2 (ppb)', angle: -90, position: 'insideLeft' }} />
             <Tooltip 
-              contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
+              contentStyle={{ 
+                backgroundColor: 'var(--bg-primary)', 
+                border: `1px solid var(--border-color)`, 
+                borderRadius: 'var(--radius-md)',
+                boxShadow: 'var(--shadow-md)'
+              }}
             />
             <Legend />
             <Line type="monotone" dataKey="Winter" stroke="#ff7300" strokeWidth={3} dot={{ r: 4 }} />
